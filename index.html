@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=yes">
+  <title>闪闪发光的我 · 偶像养成（稳定优化版）</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 8px;
+    }
+    .phone {
+      width: 100%;
+      max-width: 420px;
+      height: 92vh;
+      background: #fffdf8;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      border: 2px solid #d4af37;
+      position: relative;
+    }
+    .status-bar {
+      padding: 14px 20px 8px;
+      display: flex;
+      justify-content: space-between;
+      color: #222;
+      background: #fffdf8;
+      font-weight: 600;
+      font-size: 15px;
+      border-bottom: 1px solid #e8d8a8;
+    }
+    .app-header {
+      background: linear-gradient(135deg, #f9e076, #d4943a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 18px;
+      color: #222;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+      border: 2px solid #d4af37;
+    }
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .home-icon {
+      text-align: center;
+      padding: 12px;
+      background: #fffaf0;
+      border-radius: 16px;
+      border: 1px solid #e8d8a8;
+      cursor: pointer;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .stat-box {
+      background: #fffaf0;
+      border-radius: 18px;
+      padding: 12px 6px;
+      text-align: center;
+      border: 1px solid #e8d8a8;
+    }
+    .stat-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: #d4af37;
+    }
+    button {
+      background: #f5f0e0;
+      border: none;
+      color: #222;
+      padding: 12px 16px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 14px;
+      margin: 4px;
+      cursor: pointer;
+      border: 1px solid #d4af37;
+    }
+    button.primary { background: #f0b34b; color: #fff; border: none; }
+    button.danger { background: #c84040; color: white; border: none; }
+    button.success { background: #3a9b58; color: white; border: none; }
+    button.info { background: #3a78b0; color: white; border: none; }
+    .flex-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    input, textarea, select {
+      background: #fffaf0;
+      border: 1px solid #d4af37;
+      border-radius: 16px;
+      padding: 12px;
+      color: #222;
+      width: 100%;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    .chat-bubble {
+      padding: 10px 14px;
+      border-radius: 18px;
+      margin: 6px 0;
+      max-width: 85%;
+      font-size: 14px;
+    }
+    .fan-msg { background: #f0e8d0; align-self: flex-start; color:#222; }
+    .my-msg { background: #f0b34b; color: white; align-self: flex-end; }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      margin: 10px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .private-popup {
+      position: fixed; top:15%; left:5%; right:5%; background:#fff8e8; border:2px solid #d4af37; border-radius:24px; padding:20px; z-index:9999; color:#222; max-height:70%; overflow-y:auto;
+    }
+    .phone-call-popup {
+      position: fixed; top:10%; left:5%; right:5%; background:#fff8e8; border:3px solid #d4af37; border-radius:24px; padding:24px; z-index:9999; color:#222; text-align:center;
+    }
+    .gift-popup {
+      position: fixed; top:5%; left:50%; transform:translateX(-50%); background:#f0b34b; color:white; padding:12px 24px; border-radius:99px; z-index:9998; font-weight:bold; animation:giftAnim 1.2s ease-out forwards;
+    }
+    @keyframes giftAnim {
+      0% { opacity:0; transform:translateX(-50%) translateY(-20px); }
+      30% { opacity:1; transform:translateX(-50%) translateY(0); }
+      100% { opacity:0; transform:translateX(-50%) translateY(-20px); }
+    }
+    .event-popup {
+      position: fixed; top:20%; left:5%; right:5%; background:#fff8e8; border:2px solid #d4af37; border-radius:24px; padding:20px; z-index:9999; color:#222; max-height:70%; overflow-y:auto;
+    }
+    .nav-bar {
+      display: flex;
+      justify-content: space-around;
+      background: #fffdf8;
+      padding: 12px 4px;
+      border-top: 1px solid #e8d8a8;
+    }
+    .nav-item { color: #666; font-size: 13px; font-weight: 600; text-align: center; flex: 1; cursor: pointer; }
+    .nav-item.active { color: #d4af37; }
+    .color-option { width: 36px; height: 36px; border-radius: 50%; display: inline-block; margin: 4px; border: 2px solid transparent; cursor: pointer; }
+    .color-option.selected { border-color: #d4af37; }
+    .live-container { background: #222; border-radius: 20px; padding: 12px; }
+    .live-chat { height: 180px; overflow-y: auto; background: #333; padding: 8px; border-radius: 16px; margin: 8px 0; color:#fff; }
+    .gift-effect { color: #ffd700; font-weight: bold; animation: glow 1s infinite; }
+    @keyframes glow { 0% { opacity:1; } 50% { opacity:0.6; } }
+    .hot-search-item { padding: 6px 0; border-bottom: 1px solid #e8d8a8; }
+    .schedule-item { padding:10px; background:#fffaf0; border-radius:16px; margin:8px 0; border:1px solid #e8d8a8; }
+    .save-tip {
+      position: fixed; top:10px; left:50%; transform:translateX(-50%); background:#3a9b58; color:white; padding:8px 16px; border-radius:99px; z-index:9999;
+    }
+  </style>
+</head>
+<body>
+<div class="phone" id="phoneFrame">
+  <div class="status-bar"><span>✨ 闪闪发光的我</span><span class="app-header">IDOL</span></div>
+  <div class="screen" id="appScreen"></div>
+  <div class="nav-bar" id="navBar">
+    <div class="nav-item active" data-page="home">🏠主页</div>
+    <div class="nav-item" data-page="chat">💬微信</div>
+    <div class="nav-item" data-page="weibo">🌐微博</div>
+    <div class="nav-item" data-page="schedule">📋外务</div>
+    <div class="nav-item" data-page="live">📺直播</div>
+    <div class="nav-item" data-page="comeback">🎵回归</div>
+    <div class="nav-item" data-page="more">⚙️更多</div>
+  </div>
+</div>
+
+<script>
+const Game = {
+  STORAGE_KEY: 'shining_idol_v12',
+  BACKUP_KEY: 'shining_idol_backup',
+  idol: {
+    name: '林闪耀', avatar: '✨', fanName: '小星光', color: '#FFD966', gender: '女',
+    trueFans: 1200, love: 72, fame: 45, blackFans: 80, sasaeng: 5, security: 0,
+    money: 10000, tired: 0, maxTired: 100, level: '糊豆',
+    vocal: 50, dance: 50, acting: 50,
+    chatSessions: [], privateSessions: [], weiboPosts: [], career: [],
+    comeback: { title:'', songs:[], isSelfCompose:false, companySongs:[] },
+    hotSearch: [], scheduleList: [],
+    lastAutoSave: Date.now(),
+  },
+  currentPage: 'home',
+  activeChatSession: null,
+  liveTimer: null,
+  liveStats: { viewers:0, gifts:0, earnings:0 },
+  privatePopupOpen: false,
+  phoneCallOpen: false,
+  eventTimer: null,
+
+  fanTypes: [
+    {tag:'事业粉',keyword:'打榜、数据、音源',replyPool:[]},
+    {tag:'妈粉',keyword:'身体、休息、吃饭',replyPool:[]},
+    {tag:'梦女',keyword:'心动、偏爱、唯一',replyPool:[]},
+    {tag:'嬷嬷粉',keyword:'控评、防黑、舆论',replyPool:[]},
+    {tag:'唯粉',keyword:'独美、专注自家',replyPool:[]},
+    {tag:'团粉',keyword:'团魂、全员',replyPool:[]},
+    {tag:'路人粉',keyword:'颜值、好感',replyPool:[]},
+    {tag:'泥塑粉',keyword:'宝宝、妹妹',replyPool:[]},
+    {tag:'正苏粉',keyword:'哥哥、男友感',replyPool:[]},
+    {tag:'舞台粉',keyword:'直拍、舞台、表现力',replyPool:[]},
+    {tag:'音饭',keyword:'唱功、音色、转音',replyPool:[]},
+    {tag:'颜粉',keyword:'生图、神颜、氛围感',replyPool:[]}
+  ],
+  colorList: [
+    '#FFD966','#FF6B6B','#4ECDC4','#9B59B6','#3498DB','#E67E22','#2ECC71','#1ABC9C','#F1C40F','#E74C3C'
+  ],
+
+  init() {
+    this.idol.hotSearch = this.generateHotSearch();
+    this.loadData();
+    this.renderPage('home');
+    this.bindNav();
+    this.startAutoMessage();
+    this.startPrivateTrigger();
+    this.startRandomEvent();
+    setInterval(()=>{
+      this.saveData();
+      localStorage.setItem(this.BACKUP_KEY, localStorage.getItem(this.STORAGE_KEY));
+    },30000);
+  },
+
+  generateHotSearch() {
+    let base = ['#闪耀新歌#','#娱乐圈盛典#','#某顶流塌房#','#新剧开机#','#红毯造型#','#音源破表#','#粉丝接机#','#综艺路透#','#代言官宣#','#回归预告#'];
+    for(let i=0;i<45;i++) base.push(`#随机热搜${i+1}#`);
+    return base.map((t,i)=>({title:t, heat:1000-Math.floor(Math.random()*800), isNew:Math.random()>0.7}));
+  },
+
+  saveData() {
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.idol));
+  },
+  loadData() {
+    let saved = localStorage.getItem(this.STORAGE_KEY);
+    if(saved) {
+      try {
+        this.idol = {...this.idol, ...JSON.parse(saved)};
+      } catch(e) {
+        let backup = localStorage.getItem(this.BACKUP_KEY);
+        if(backup) this.idol = {...this.idol, ...JSON.parse(backup)};
+      }
+    }
+    this.updateLevel();
+  },
+  updateLevel() {
+    let f = this.idol.fame;
+    if(f<20) this.idol.level='糊豆';
+    else if(f<50) this.idol.level='小有名气';
+    else if(f<80) this.idol.level='二线';
+    else if(f<150) this.idol.level='一线';
+    else this.idol.level='顶流';
+  },
+
+  addFans(amount) {
+    this.idol.trueFans += amount;
+    this.idol.blackFans += Math.floor(amount * 0.2);
+    this.idol.sasaeng += Math.floor(amount * 0.1);
+    this.updateLevel(); this.saveData();
+  },
+  addTired(val) { this.idol.tired = Math.min(this.idol.maxTired, this.idol.tired + val); this.saveData(); },
+  rest() { this.idol.tired = 0; this.idol.love = Math.min(100, this.idol.love + 5); this.saveData(); alert('休息完毕，疲劳清零，好感小幅上升'); this.renderPage('home'); },
+  prBlack() {
+    const cost = 5000;
+    if(this.idol.money >= cost) { this.idol.money -= cost; this.idol.blackFans = Math.max(0, this.idol.blackFans - 80); alert('公关成功！黑粉大幅减少'); this.saveData(); this.renderPage('home'); }
+    else alert('资金不足，需要5000元');
+  },
+  buySecurity() {
+    const cost = 8000;
+    if(this.idol.money >= cost) { this.idol.money -= cost; this.idol.security += 30; alert('安保升级！私生骚扰概率大幅降低'); this.saveData(); this.renderPage('home'); }
+    else alert('资金不足，需要8000元');
+  },
+  manualSave() {
+    this.saveData();
+    localStorage.setItem(this.BACKUP_KEY, localStorage.getItem(this.STORAGE_KEY));
+    const tip = document.createElement('div');
+    tip.className='save-tip'; tip.innerText='✅ 手动存档成功';
+    document.body.appendChild(tip);
+    setTimeout(()=>tip.remove(),1500);
+  },
+
+  bindNav() { document.getElementById('navBar').addEventListener('click', (e)=> { if(e.target.dataset.page) this.renderPage(e.target.dataset.page); }); },
+  renderPage(page) {
+    this.currentPage = page;
+    if(this.liveTimer && page !== 'live') { clearInterval(this.liveTimer); this.liveTimer = null; }
+    const screen = document.getElementById('appScreen');
+    if(!screen) return;
+    switch(page) {
+      case 'home': this.renderHome(screen); break;
+      case 'chat': this.renderChat(screen); break;
+      case 'weibo': this.renderWeibo(screen); break;
+      case 'schedule': this.renderSchedule(screen); break;
+      case 'live': this.renderLive(screen); break;
+      case 'comeback': this.renderComeback(screen); break;
+      case 'more': this.renderMore(screen); break;
+    }
+    document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('active'); if(el.dataset.page === page) el.classList.add('active'); });
+  },
+
+  renderHome(container) {
+    const idol = this.idol;
+    container.innerHTML = `
+    <div class="card">
+      <h2 style="margin-bottom:10px;">${idol.name}｜${idol.level}</h2>
+      <p>💛 粉丝名：${idol.fanName}｜应援色：${idol.color}</p>
+      <p>💰 资产：${idol.money}元 | 😫疲劳：${idol.tired}% | 🔒安保：${idol.security}%</p>
+      <div class="home-grid" style="margin:15px 0;">
+        <div class="home-icon" onclick="Game.renderPage('live')">📺<br/>直播</div>
+        <div class="home-icon" onclick="Game.renderPage('weibo')">🌐<br/>微博</div>
+        <div class="home-icon" onclick="Game.renderPage('comeback')">🎵<br/>回归</div>
+        <div class="home-icon" onclick="Game.renderPage('chat')">💬<br/>私信</div>
+        <div class="home-icon" onclick="Game.renderPage('schedule')">📋<br/>外务</div>
+        <div class="home-icon" onclick="Game.renderPage('more')">⚙️<br/>设置</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num">${idol.trueFans}</div><div>真爱粉</div></div>
+        <div class="stat-box"><div class="stat-num">${idol.fame}</div><div>热度</div></div>
+        <div class="stat-box"><div class="stat-num">${idol.sasaeng}</div><div>私生</div></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num">${idol.love}</div><div>好感度</div></div>
+        <div class="stat-box"><div class="stat-num">${idol.blackFans}</div><div>黑粉</div></div>
+        <div class="stat-box"><div class="stat-num">${idol.comeback.songs.length}</div><div>作品</div></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num">${idol.vocal}</div><div>唱功</div></div>
+        <div class="stat-box"><div class="stat-num">${idol.dance}</div><div>舞蹈</div></div>
+        <div class="stat-box"><div class="stat-num">${idol.acting}</div><div>演技</div></div>
+      </div>
+      <div class="flex-row" style="margin-top:10px;">
+        <button class="success" onclick="Game.rest()">💤休息</button>
+        <button class="danger" onclick="Game.prBlack()">🛡️公关(5000)</button>
+        <button class="info" onclick="Game.buySecurity()">🔒安保(8000)</button>
+        <button onclick="Game.manualSave()">💾手动存档</button>
+      </div>
+    </div>
+    `;
+  },
+
+  startAutoMessage() {
+    setInterval(()=>{
+      const tagObj = this.fanTypes[Math.floor(Math.random()*this.fanTypes.length)];
+      const names = ['小星星','爱闪','守护者','月光','甜甜'];
+      const fanName = names[Math.floor(Math.random()*names.length)] + '·'+tagObj.tag;
+      let session = this.idol.chatSessions.find(s=>s.fanName===fanName);
+      if(!session) session = {fanName, tag:tagObj.tag, messages:[], usedReplies:[]};
+      const lastUserMsg = session.messages.filter(m=>m.from===this.idol.name).pop()?.text || '';
+      const reply = this.getSmartFanReply(tagObj.tag, lastUserMsg, session.usedReplies);
+      session.messages.push({from: fanName, text: reply});
+      session.usedReplies.push(reply);
+      if(!this.idol.chatSessions.includes(session)) this.idol.chatSessions.push(session);
+      this.saveData();
+      if(this.currentPage === 'chat' && !this.activeChatSession) this.renderPage('chat');
+    }, 8000);
+  },
+  getSmartFanReply(tag, lastUserMsg, used) {
+    const keyword = lastUserMsg.slice(0,8);
+    let pool = [];
+    switch(tag) {
+      case '事业粉': pool = [`${keyword}相关词条我们已经在冲热一了`,`新歌音源我们会死守，绝不掉榜`]; break;
+      case '妈粉': pool = [`聊${keyword}的时候别熬夜，要好好休息`,`看到你聊${keyword}这么开心，妈妈就放心了`]; break;
+      case '梦女': pool = [`和你聊${keyword}的时刻，是我最心动的时候`,`希望你只对我分享${keyword}这些小事`]; break;
+      case '嬷嬷粉': pool = [`最近黑通稿很多，聊${keyword}注意别被带节奏`,`我们已经做好控评，${keyword}的舆论交给我们`]; break;
+      case '唯粉': pool = [`专注自家，${keyword}我们独美就好`,`只支持你，其他都与我们无关`]; break;
+      case '舞台粉': pool = [`期待你带着${keyword}的舞台再次惊艳所有人`,`你的直拍永远封神，表现力绝了`]; break;
+      case '音饭': pool = [`你唱${keyword}的音色太绝了，循环一整天`,`唱功越来越稳，转音处理太细腻了`]; break;
+      case '颜粉': pool = [`聊${keyword}的生图也这么能打，神颜永存`,`氛围感直接拉满，不愧是颜值天花板`]; break;
+      default: pool = [`看到你聊${keyword}好激动！`,`终于等到你分享${keyword}啦`];
+    }
+    let valid = pool.filter(p=>!used.includes(p));
+    return valid.length ? valid[Math.floor(Math.random()*valid.length)] : pool[0];
+  },
+  renderChat(container) {
+    if (this.activeChatSession) { this.renderChatDetail(container); return; }
+    let unique = []; let seen = new Set();
+    this.idol.chatSessions.forEach(s=>{ if(!seen.has(s.fanName)){ seen.add(s.fanName); unique.push(s); } });
+    container.innerHTML = `<div class="card"><h3>💬 粉丝私信</h3>${unique.map(s=>`<div onclick="Game.openChatSession('${s.fanName}')" style="padding:12px; background:#fffaf0; border-radius:16px; margin:8px 0; border:1px solid #e8d8a8;">${s.fanName} (${s.tag})</div>`).join('')}</div>`;
+  },
+  renderChatDetail(container) {
+    let session = this.idol.chatSessions.find(s=>s.fanName===this.activeChatSession);
+    if(!session) { this.activeChatSession=null; this.renderPage('chat'); return; }
+    container.innerHTML = `<div class="card" style="flex:1; display:flex; flex-direction:column;">
+      <div><button onclick="Game.closeChatSession()">← 返回</button> ${session.fanName}</div>
+      <div class="chat-messages">${session.messages.map(m=>`<div class="chat-bubble ${m.from===this.idol.name?'my-msg':'fan-msg'}">${m.text}</div>`).join('')}</div>
+      <div class="flex-row"><input id="chatInput"><button id="sendChatMsg" class="primary">发送</button></div></div>`;
+    document.getElementById('sendChatMsg').onclick = ()=>{
+      let input = document.getElementById('chatInput');
+      if(input && input.value.trim()) {
+        session.messages.push({from: this.idol.name, text: input.value.trim()});
+        const reply = this.getSmartFanReply(session.tag, input.value.trim(), session.usedReplies);
+        session.messages.push({from: session.fanName, text: reply});
+        session.usedReplies.push(reply);
+        this.saveData(); this.renderChatDetail(container);
+      }
+    };
+  },
+  openChatSession(name){ this.activeChatSession=name; this.renderPage('chat'); },
+  closeChatSession(){ this.activeChatSession=null; this.renderPage('chat'); },
+
+  startPrivateTrigger() {
+    setInterval(()=>{
+      const triggerRate = Math.max(0.1, (100 - this.idol.security) / 100);
+      if(this.idol.sasaeng<100 || this.privatePopupOpen || this.phoneCallOpen || Math.random() > triggerRate) return;
+      if(Math.random()>0.5) this.startPhoneCall(); else this.startPrivateMessage();
+    }, 25000);
+  },
+  startPhoneCall() {
+    this.phoneCallOpen = true;
+    const popup = document.createElement('div');
+    popup.className = 'phone-call-popup';
+    const num = `138****${Math.floor(Math.random()*9000)+1000}`;
+    const opening = ["我在你家门口了","为什么一直不回我消息","你是不是讨厌我","只有我是真心喜欢你"][Math.floor(Math.random()*4)];
+    popup.innerHTML = `
+      <h3>📞 未知号码来电（私生）</h3>
+      <p style="margin:12px 0;">对方：${opening}</p>
+      <input placeholder="你的回复" id="callReply">
+      <div class="flex-row" style="justify-content:center; margin-top:15px;">
+        <button id="replyCall">回复</button>
+        <button id="hangCall" class="danger">挂断</button>
+      </div>
+    `;
+    document.body.appendChild(popup);
+    let msgList = [{from:"私生", text:opening}];
+    document.getElementById('replyCall').onclick = ()=>{
+      const rep = document.getElementById('callReply').value.trim();
+      if(!rep) return;
+      msgList.push({from:this.idol.name, text:rep});
+      let res;
+      if(rep.includes("别")||rep.includes("走开")) res = "你越这样我越不会离开你，我会一直跟着你";
+      else if(rep.includes("谢谢")||rep.includes("感谢")) res = "不用谢，我做什么都是应该的，你只能属于我";
+      else if(rep.includes("忙")||rep.includes("没空")) res = "再忙也要回我，不然我就去公司蹲你";
+      else res = "终于愿意好好跟我说话了，我好开心，今晚我就在楼下等你";
+      msgList.push({from:"私生", text:res});
+      popup.querySelector('p').innerText = `对方：${res}`;
+      document.getElementById('callReply').value = '';
+    };
+    document.getElementById('hangCall').onclick = ()=>{
+      this.idol.sasaeng += Math.floor(Math.random()*10);
+      popup.remove(); this.phoneCallOpen = false; this.saveData(); alert("挂断后对方更加疯狂，私生数量小幅上升");
+    };
+    setTimeout(()=>{ if(document.body.contains(popup)) { popup.remove(); this.phoneCallOpen = false; this.saveData(); } },18000);
+  },
+  startPrivateMessage() {
+    this.privatePopupOpen = true;
+    const popup = document.createElement('div');
+    popup.className = 'private-popup';
+    const session = this.idol.privateSessions.find(s=>s.active) || {number:'未知号码', messages:[], active:true};
+    const openMsg = ["我查到你的行程了","别躲着我了","我已经在你楼下了","你必须只喜欢我"][Math.floor(Math.random()*4)];
+    session.messages.push({from:"私生", text:openMsg});
+    popup.innerHTML = `
+      <h4>📵 私生骚扰消息</h4>
+      <div style="margin:10px 0; max-height:150px; overflow-y:auto;">${session.messages.map(m=>`<div>${m.from}：${m.text}</div>`).join('')}</div>
+      <input id="privReply" placeholder="回复">
+      <div class="flex-row" style="margin-top:10px;">
+        <button id="sendPriv">发送</button>
+        <button id="closePriv">挂断</button>
+        <button id="legalPriv" class="danger">法务介入</button>
+      </div>
+    `;
+    document.body.appendChild(popup);
+    document.getElementById('sendPriv').onclick = ()=>{
+      const t = document.getElementById('privReply').value.trim();
+      if(!t) return;
+      session.messages.push({from:this.idol.name, text:t});
+      let res;
+      if(t.includes("报警")||t.includes("法务")) res = "你敢？我会把你的黑料全部发出去";
+      else if(t.includes("别")||t.includes("远离")) res = "你越抗拒我越爱你，我不会放弃";
+      else if(t.includes("谢谢")) res = "只要你乖乖听话，我就不会打扰你";
+      else res = "终于理我了，我好激动，我会一直陪着你";
+      session.messages.push({from:"私生", text:res});
+      this.saveData();
+      popup.querySelector('div:nth-child(2)').innerHTML = session.messages.map(m=>`<div>${m.from}：${m.text}</div>`).join('');
+      document.getElementById('privReply').value = '';
+    };
+    document.getElementById('closePriv').onclick = ()=>{
+      session.active = false; this.idol.privateSessions.push(session); popup.remove(); this.privatePopupOpen = false; this.saveData();
+    };
+    document.getElementById('legalPriv').onclick = ()=>{
+      this.idol.sasaeng = Math.max(0, this.idol.sasaeng - 30);
+      this.idol.security += 10; popup.remove(); this.privatePopupOpen = false; this.saveData(); alert("法务成功警告私生");
+    };
+    setTimeout(()=>{ if(document.body.contains(popup)) { popup.remove(); this.privatePopupOpen = false; this.saveData(); } },18000);
+  },
+
+  getWeiboComment(postUsed) {
+    const fullPool = [
+      "今天状态好好，狠狠爱了！","姐姐造型封神，氛围感绝了！","期待下次舞台，一定要加油呀！",
+      "生图都这么能打，太绝了","日常也这么好看，是什么仙女啊","永远做你的后盾，一直支持你",
+      "注意休息，别太累啦","这次图好有质感，狠狠存图","路人也被颜值圈粉了",
+      "直拍表现力拉满，舞台王者实锤","音色太绝了，新歌循环预定","泥塑狂喜，宝宝太可爱了",
+      "哥哥男友感爆棚，苏到骨子里","事业粉已就位，数据冲起来","颜粉狂喜，每一帧都是壁纸"
+    ];
+    let valid = fullPool.filter(p=>!postUsed.includes(p));
+    return valid.length ? valid[Math.floor(Math.random()*valid.length)] : fullPool[0];
+  },
+  renderWeibo(container) {
+    container.innerHTML = `<div class="card"><h3>🔥 热搜</h3>${this.idol.hotSearch.slice(0,10).map(h=>`<div class="hot-search-item">${h.title} ${h.heat}℃</div>`).join('')}<button id="moreHotSearch">更多热搜</button></div>
+      <div class="card"><select id="weiboType"><option>自拍</option><option>舞台</option><option>美食</option><option>回归</option><option>造型</option><option>旅游</option></select>
+      <input id="weiboText"><button id="postWeiboBtn" class="primary">发布</button></div>
+      <div class="card">${this.idol.weiboPosts.slice(0,5).map(p=>`<div>${p.text} 👍${p.likes} 💬${p.comments.length} <button onclick="Game.viewWeiboDetail('${p.id}')">回复评论</button></div>`).join('')}</div>`;
+    document.getElementById('moreHotSearch').onclick = ()=> alert(this.idol.hotSearch.map(h=>h.title).join('\n'));
+    document.getElementById('postWeiboBtn').onclick = ()=>{
+      if(this.idol.tired >= this.idol.maxTired) { alert('疲劳过高，不能发微博'); return; }
+      let text = document.getElementById('weiboText').value;
+      if(!text) return;
+      const postUsed = [];
+      const comments = Array.from({length:100}, ()=>{
+        const c = this.getWeiboComment(postUsed);
+        postUsed.push(c);
+        return {from:`粉丝${Math.floor(Math.random()*999)}`, text:c};
+      });
+      this.idol.weiboPosts.unshift({id:Date.now(), text, likes:2500, reposts:1200, comments, postUsed});
+      this.addFans(200); this.addTired(8); this.renderPage('weibo');
+    };
+  },
+  viewWeiboDetail(pid){
+    let post = this.idol.weiboPosts.find(p=>p.id==pid);
+    if(!post) return;
+    let html = `<div class="card"><h4>微博详情</h4>${post.comments.map((c,i)=>`<div>${c.from}: ${c.text} <button onclick="Game.replyToComment('${pid}',${i})">回复</button></div>`).join('')}</div>`;
+    document.getElementById('appScreen').innerHTML = html;
+  },
+  replyToComment(pid, idx){
+    let reply = prompt('回复粉丝:');
+    if(reply){
+      let post = this.idol.weiboPosts.find(p=>p.id==pid);
+      if(post) { post.comments[idx].reply = reply; this.saveData(); this.viewWeiboDetail(pid); }
+    }
+  },
+
+  showGiftPopup(text) {
+    const div = document.createElement('div');
+    div.className = 'gift-popup';
+    div.innerText = text;
+    document.body.appendChild(div);
+    setTimeout(()=>div.remove(),1200);
+  },
+  getLiveComment(used) {
+    const livePool = [
+      "唱得好好听！可以点一首新歌吗？","今天状态好棒，直拍预定！","姐姐多聊点日常吧，想听碎碎念",
+      "感谢你的付出，我们会一直陪着你！","刚刚那段舞蹈太绝了，卡点好舒服！","恭喜收到礼物，人气越来越旺啦！",
+      "注意休息，别一直说话，保护嗓子！","泥塑党狂喜，宝宝今天太可爱了！","事业粉在线打call，音源冲！"
+    ];
+    let valid = livePool.filter(p=>!used.includes(p));
+    return valid.length ? valid[Math.floor(Math.random()*valid.length)] : livePool[0];
+  },
+  renderLive(container) {
+    if (this.liveTimer) {
+      container.innerHTML = `<div class="live-container"><div class="live-chat" id="liveChat"></div>
+        <div>👁️ ${this.liveStats.viewers}人观看 🎁礼物:${this.liveStats.gifts} 💰收益:${this.liveStats.earnings}元</div>
+        <button id="stopLiveBtn" class="danger">下播</button></div>`;
+      document.getElementById('stopLiveBtn').onclick = ()=>{
+        clearInterval(this.liveTimer); this.liveTimer=null;
+        this.addFans(this.liveStats.viewers);
+        this.idol.money += this.liveStats.earnings;
+        this.addTired(15);
+        alert(`直播结束！观看${this.liveStats.viewers}人，涨粉${this.liveStats.viewers}，收入${this.liveStats.earnings}`);
+        this.renderPage('live');
+      };
+      return;
+    }
+    container.innerHTML = `<div class="card"><input id="liveTitle" placeholder="直播标题"><button id="startLiveBtn" class="primary">开始直播</button></div>`;
+    document.getElementById('startLiveBtn').onclick = ()=>{
+      if(this.idol.tired >= this.idol.maxTired) { alert('疲劳过高，不能直播'); return; }
+      this.liveStats = {viewers:500+Math.floor(Math.random()*2000), gifts:0, earnings:0};
+      this.renderPage('live');
+      let usedBullet = [];
+      this.liveTimer = setInterval(()=>{
+        let chat = document.getElementById('liveChat');
+        if(chat) {
+          const giftChance = Math.random();
+          if(giftChance < 0.25) {
+            const giftList = ["🚀私人飞机","💎钻石马车","🌹花海","✨星光城堡"];
+            const g = giftList[Math.floor(Math.random()*giftList.length)];
+            this.showGiftPopup(`恭喜获得 ${g}！`);
+            this.liveStats.gifts++;
+            this.liveStats.earnings += g==="🚀私人飞机"?100:10;
+          }
+          const bullet = this.getLiveComment(usedBullet);
+          usedBullet.push(bullet);
+          chat.innerHTML += `<div>${['妈粉','梦女','事业粉','颜粉'][Math.floor(Math.random()*4)]}：${bullet}</div>`;
+          chat.scrollTop = chat.scrollHeight;
+        }
+      },1500);
+    };
+  },
+
+  renderComeback(container) {
+    container.innerHTML = `<div class="card"><h3>🎵 回归策划（经纪公司模式）</h3>
+      <select id="comebackType">
+        <option value="company">✅ 公司派曲（省心，销量稳定）</option>
+        <option value="self">✍️ 自作曲（自定义，销量看唱功）</option>
+      </select>
+      <input id="albumTitle" value="${this.idol.comeback.title}" placeholder="专辑名称">
+      <input id="songInput" placeholder="${this.idol.comeback.isSelfCompose?'输入自作曲名称':'添加公司分配歌曲'}">
+      <button id="addSongBtn">添加歌曲</button>
+      <div style="margin:10px 0;">${this.idol.comeback.songs.map(s=>`🎵${s}`).join('  ')}</div>
+      <button id="startComebackBtn" class="primary">正式回归打歌</button></div>`;
+    document.getElementById('addSongBtn').onclick = ()=>{
+      let s=document.getElementById('songInput').value.trim();
+      if(s){ this.idol.comeback.songs.push(s); this.saveData(); this.renderPage('comeback'); }
+    };
+    document.getElementById('startComebackBtn').onclick = ()=>{
+      const type = document.getElementById('comebackType').value;
+      this.idol.comeback.isSelfCompose = (type === 'self');
+      this.idol.comeback.title = document.getElementById('albumTitle').value.trim();
+      let baseSales = 50000+Math.floor(Math.random()*200000);
+      if(type === 'self') baseSales += this.idol.vocal * 500;
+      let income = Math.floor(baseSales * 0.8);
+      this.idol.money += income;
+      alert(`回归成功！首日销量${baseSales}张，音源榜空降TOP${Math.floor(Math.random()*10)+1}，收入${income}`);
+      this.addFans(5000); this.addTired(25); this.renderPage('comeback');
+    };
+  },
+
+  renderSchedule(container) {
+    container.innerHTML = `<div class="card"><h3>📋 外务行程</h3>
+      <button id="addVariety" class="primary">接综艺</button>
+      <button id="addAd" class="primary">接广告</button>
+      <button id="addRedCarpet" class="primary">走红毯</button>
+      <button id="addMagazine" class="info">杂志拍摄</button>
+      <button id="addFanMeeting" class="success">粉丝见面会</button>
+      <button id="addSign" class="success">签售会</button>
+      <div style="margin-top:12px;">${this.idol.scheduleList.length===0?'暂无行程':''}</div>
+      ${this.idol.scheduleList.map((item,i)=>`<div class="schedule-item">${item.name}｜收益${item.earn}｜热度+${item.fame} <button onclick="Game.doSchedule(${i})">执行</button></div>`).join('')}
+      </div>`;
+    document.getElementById('addVariety').onclick = ()=>{ this.idol.scheduleList.push({name:'综艺节目', earn:8000, fame:15, fans:1500}); this.saveData(); this.renderPage('schedule'); };
+    document.getElementById('addAd').onclick = ()=>{ this.idol.scheduleList.push({name:'品牌广告', earn:15000, fame:25, fans:2500}); this.saveData(); this.renderPage('schedule'); };
+    document.getElementById('addRedCarpet').onclick = ()=>{ this.idol.scheduleList.push({name:'盛典红毯', earn:12000, fame:30, fans:3000}); this.saveD
